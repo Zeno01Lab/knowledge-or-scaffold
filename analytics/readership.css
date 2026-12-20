@@ -1,0 +1,110 @@
+/* The same paper, ink and vermilion as the project. */
+:root{--ink:#161616;--muted:#565552;--light:#dededc;--red:#ae3224;--serif:"EB Garamond",Garamond,Georgia,serif;--text:"Source Serif 4",Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}
+html{color:var(--ink);background:#fff}
+body{margin:0 auto;max-width:1240px;padding:0 clamp(20px,5.25vw,70px);font:400 clamp(16px,1.2vw,17px)/1.45 var(--text);font-variant-numeric:lining-nums tabular-nums}
+[hidden]{display:none!important}
+p,h1,h2,h3,ol{margin:0}
+h1,h2,.numbers strong,.credit{font-family:var(--serif);font-weight:600;line-height:1.06}
+a{color:inherit;text-underline-offset:.21em}
+a:hover,button:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+button,summary{color:inherit;font:inherit;cursor:pointer}
+button{background:none;border:0;padding:0}
+header,.title,.totals,.time,.chart-head,.columns,.key,.axis,footer,.choice{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+header{padding:1.06rem 0;border-bottom:1.5px solid}
+header a{text-decoration:none}
+.home span{margin-right:.32rem}
+.credit{font-size:1.4rem}
+.title{margin:clamp(1.9rem,4vw,3.45rem) 0 1rem;align-items:baseline}
+h1{font-size:clamp(3.1rem,5.85vw,5rem);letter-spacing:-.032em}
+.time,.today,.caption,footer,.key,.columns,.axis{color:var(--muted);font-size:.92rem}
+.time{gap:.35rem}
+#refresh{display:grid;place-items:center;width:32px;height:32px}
+#refresh svg{display:block;width:18px;height:18px}
+#refresh:disabled{opacity:.38;cursor:wait}
+.totals{border-top:3px double var(--ink);border-bottom:1px solid var(--light);padding:.83rem 0 .98rem;align-items:baseline}
+.numbers{font-size:clamp(1.05rem,1.57vw,1.3rem)}
+.numbers strong{font-size:clamp(2rem,3.25vw,2.62rem);font-weight:550;letter-spacing:-.02em}
+.sep{color:var(--red);margin-inline:.48em}
+.today{font-size:1rem}
+section{padding:2.15rem 0 2rem}
+.origins{display:grid;grid-template-columns:minmax(0,2.22fr) minmax(255px,1fr);gap:clamp(2rem,4.4vw,4.2rem);align-items:start}
+.geo,.places,.atlas{min-width:0}
+h2{font-size:clamp(1.78rem,2.75vw,2.25rem);letter-spacing:-.025em}
+.atlas{position:relative;margin:.75rem 0 1rem;isolation:isolate}
+.atlas>img,.atlas>svg{display:block;width:100%;height:auto}
+.atlas>svg{position:absolute;inset:0;overflow:visible}
+#dots g{cursor:pointer}
+.stone{fill:var(--red);stroke:white;stroke-width:1.7;fill-opacity:.92}
+.halo{fill:none;stroke:var(--red);stroke-width:1.6;opacity:0}
+#dots .selected .halo{opacity:1}
+.geo-info{background:#fff;border:1px solid var(--ink);position:absolute;max-width:min(90%,270px);padding:.3rem .65rem;font-size:.87rem;line-height:1.35;pointer-events:none;box-shadow:2px 2px 0 #161616}
+.places{padding-top:.55rem}
+.columns{padding-bottom:.58rem;border-bottom:1px solid var(--ink);align-items:baseline}
+h3{font-size:inherit;font-weight:500}
+ol{list-style:none;padding:0}
+#rank button,.place-row{width:100%;display:flex;gap:.88rem;align-items:baseline;text-align:left;justify-content:space-between;padding:.7rem 0 .64rem;position:relative;line-height:1.35}
+#rank li{border-bottom:1px solid var(--light)}
+#rank button::after{content:"";position:absolute;bottom:-1px;left:0;height:1.5px;background:var(--red);width:var(--part)}
+#rank button.selected{color:var(--red)}
+#rank b{font-weight:600}
+#empty{color:var(--muted);margin-top:1rem}
+.more{font-size:.93rem;margin-top:1rem;text-decoration:underline;text-underline-offset:.26em}
+.history{border-top:1px solid var(--ink)}
+#ranges{display:flex;gap:1.22rem;font-size:.94rem}
+#ranges button{padding:.35rem 0;white-space:nowrap;border-bottom:1px solid transparent}
+#ranges [aria-pressed=true]{color:var(--red);border-color:currentColor}
+.key{justify-content:flex-start;gap:1.26rem;flex-wrap:wrap;margin:1rem 0 1.45rem}
+.reads::before{display:inline-block;content:"";width:.62em;height:.62em;background:#7b7a75;margin-right:.4rem}
+#readout{margin-left:auto;color:var(--ink)}
+.plot{height:clamp(120px,13.5vw,175px);position:relative;margin-left:3.25em}
+#scales,#bars{position:absolute;inset:0}
+#scales i{position:absolute;border-top:1px solid #e6e6e5;width:100%;left:0;height:0}
+#scales i span{position:absolute;right:calc(100% + .8rem);color:var(--muted);font-size:.8rem;font-style:normal;transform:translateY(-55%)}
+#bars{display:flex}
+#bars button{flex:1;position:relative;height:100%;min-width:0;touch-action:pan-y}
+#bars button:hover,#bars button.current{background:#ae32240a}
+#bars button::before{content:"";position:absolute;background:#82817c;left:50%;bottom:0;width:58%;max-width:44px;transform:translateX(-50%);height:var(--views)}
+#bars button.current::before{background:var(--red)}
+#bars button.untracked{background:repeating-linear-gradient(-45deg,transparent 0 6px,#f3f3f2 6px 7px)}
+#partial{margin-top:.65rem}
+#privacy{scroll-margin-top:1rem}
+.axis{margin:.5rem 0 .96rem 3.6em;font-size:.83rem}
+footer{align-items:baseline;border-top:1.5px solid var(--ink);padding:1.35rem 0 4rem}
+footer>span{flex-shrink:0}
+.explain{max-width:65ch;line-height:1.6}
+.explain p,.choice{margin-top:.7em}
+.choice{justify-content:flex-start;flex-wrap:wrap}
+#opt{color:var(--red);text-decoration:underline;text-underline-offset:.2em}
+#unavailable,noscript{display:block;margin:1.5em 0 3em}
+@media(max-width:875px){
+ .origins{grid-template-columns:1fr;gap:1.5rem}
+ .places{padding-top:0}
+ .title{flex-wrap:wrap;gap:.2rem 1.5rem}
+ .totals{flex-wrap:wrap;gap:.5rem 1rem}
+ .geo{max-width:100%}
+}
+@media(max-width:600px){
+ header{font-size:.96rem}
+ .credit{font-size:1.15rem}
+ .title{margin-top:1.8rem;margin-bottom:.55rem;flex-direction:column}
+ .time,.key,.caption,.today,footer{font-size:.875rem}
+ .sep{margin-inline:.17em}
+ section{padding:1.6rem 0}
+ .atlas{margin:1rem -.36rem .9rem}
+ .chart-head,footer{align-items:flex-start;flex-direction:column;gap:.66rem}
+ .key{gap:.45rem 1rem;margin:.8rem 0 1.28rem}
+ #readout{width:100%;min-height:1.45em}
+ #ranges{gap:1.4rem}
+ .plot{margin-left:2.4em}
+ #scales i span{right:calc(100% + .45rem);font-size:.74rem}
+ .axis{margin-left:2.83em}
+ .geo-info{font-size:.8rem}
+}
+@media(max-width:365px){
+ body{padding-inline:16px}
+ header{gap:.5rem;font-size:.85rem}
+ .credit{font-size:1rem}
+ .numbers{font-size:1rem}
+}

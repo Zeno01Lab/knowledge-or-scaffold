@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Readership · Knowledge or Scaffold?</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="readership.css">
+  <script defer src="regions.js"></script>
+  <script defer src="counter.js"></script>
+  <script defer src="readership.js"></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="../"><span aria-hidden="true">←</span> Knowledge or Scaffold?</a>
+    <a class="credit" href="../#scope">Lingyi He</a>
+  </header>
+  <main>
+    <div class="title">
+      <h1>Readership</h1>
+      <div class="time"><span id="updated" aria-live="polite">Loading counts…</span>
+        <button id="refresh" type="button" aria-label="Refresh counts" title="Refresh counts"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M16.6 8a7 7 0 1 0 0 4M16.7 2.8V8h-5.2"/></svg></button>
+      </div>
+    </div>
+    <noscript>Turn on JavaScript to see readership statistics. The project is still available without it.</noscript>
+    <p id="unavailable" role="status" hidden>The counts are unavailable right now. Try refreshing, or <a href="../">return to the project</a>.</p>
+    <div id="content" hidden>
+      <div class="totals">
+        <div class="numbers">
+          <span id="people"><strong id="visitors">—</strong> <span id="visit-label">visitors</span>
+          <span class="sep" aria-hidden="true">·</span></span>
+          <strong id="views">—</strong> <span id="view-label">views</span>
+        </div>
+        <div class="today" id="today"></div>
+      </div>
+      <section class="origins" aria-labelledby="map-title">
+        <div class="geo">
+          <h2 id="map-title">Where readers are</h2>
+          <div class="atlas">
+            <img src="world.svg" width="960" height="450" alt="" aria-hidden="true">
+            <svg id="dots" viewBox="0 0 960 450" role="img" aria-label="Page views by country or region. Exact totals appear in the adjoining list."></svg>
+            <div class="geo-info" id="place" hidden></div>
+          </div>
+          <p class="caption" id="caption">Each stone marks a country or region. Larger stones represent more views.</p>
+        </div>
+        <div class="places">
+          <div class="columns"><h3>Country or region</h3><span>Views</span></div>
+          <ol id="rank"></ol>
+          <p id="empty" hidden>No regional counts yet.</p>
+          <p id="partial" class="caption" hidden>Some regional counts could not be verified.</p>
+          <button class="more" type="button" id="more" aria-controls="rank" aria-expanded="false" hidden>Show all</button>
+        </div>
+      </section>
+      <section class="history" aria-labelledby="day-title">
+        <div class="chart-head">
+          <h2 id="day-title">Daily traffic</h2>
+          <div id="ranges" role="group" aria-label="Choose a date range">
+            <button type="button" data-days="7" aria-pressed="true">7 days</button>
+            <button type="button" data-days="30" aria-pressed="false">30 days</button>
+          </div>
+        </div>
+        <div class="key">
+          <span class="reads">Page views</span>
+          <span id="readout" aria-live="polite"></span>
+        </div>
+        <div class="plot">
+          <div id="scales" aria-hidden="true"></div>
+          <div id="bars" role="group" aria-label="Daily counts in UTC. Use the left and right arrow keys to change days."></div>
+        </div>
+        <div class="axis" aria-hidden="true"><span id="start"></span><span id="last"></span></div>
+        <p class="caption" id="since"></p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <details id="privacy">
+      <summary>How counting works</summary>
+      <div class="explain">
+        <p>Each visible load of the project requests one view. Replaying the animation, jumping between sections and reading this page do not add views.</p>
+        <p>Visitors are estimated using a simple “seen” flag in this browser. Devices and browser profiles count separately. Blocking storage can hide a visitor, and clearing it can count the same person again.</p>
+        <p><a href="https://country.is/" rel="noreferrer">Country.is</a> estimates a country or region from the connection. The site uses just that two-letter code. Each stone sits at a fixed regional label point. VPNs can change the estimate.</p>
+        <p>This page reads public totals stored by <a href="https://countapi.mileshilliard.com/" rel="noreferrer">Count API</a>. These services receive ordinary network requests, including the connecting IP. The project saves no IP addresses, exact locations or visitor IDs. The figures are approximate. Blockers, failed requests and public counter edits can affect the totals.</p>
+        <p>Counting is disabled for Do Not Track and Global Privacy Control. You can also opt out in this browser. This dashboard reads totals without counting a visit.</p>
+        <div class="choice"><button id="opt" type="button" hidden>Exclude this browser</button><span id="preference" role="status"></span></div>
+      </div>
+    </details>
+    <span>Map data from <a href="https://www.naturalearthdata.com/" rel="noreferrer">Natural Earth</a></span>
+  </footer>
+</body>
+</html>

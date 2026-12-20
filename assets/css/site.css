@@ -216,6 +216,15 @@ tbody th {font-weight:600}
 .batch figcaption p+p {margin-top:.65em}
 footer {border-top:1.5px solid;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;padding:2rem 0 clamp(3rem,5.5vw,5rem);color:var(--grey);font-size:var(--small)}
 footer p+p {margin-top:.22rem}
+#readership {display:inline-flex;align-items:center;gap:.39rem;margin-top:.54rem;min-height:32px;color:var(--ink);font-variant-numeric:lining-nums tabular-nums;text-decoration:none;vertical-align:middle;flex-wrap:wrap}
+#readership:hover span,#readership:focus-visible span {text-decoration:underline;text-underline-offset:.2em}
+#readership svg {flex:none}
+#readership:hover {color:var(--trap)}
+#readership[hidden],#readership[hidden]+.count-info {display:none}
+#readership .map-link,.count-info {font-size:.93em;text-decoration:underline;text-underline-offset:.23em}
+#readership .map-link {color:var(--trap);margin-left:.4em}
+.count-info {display:inline-flex;align-items:center;min-height:32px;vertical-align:middle;margin:.54rem 0 0 .8em}
+@media(max-width:385px){#readership .map-link {margin-left:.1em}.count-info{margin-left:.35em}}
 .signature {flex:none;text-align:right;text-decoration:none}
 .signature b {display:block;font-size:2.1rem;color:var(--ink);margin-bottom:.28rem}
 .signature:hover b {text-decoration:underline;text-decoration-thickness:1px}
