@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Knowledge or Scaffold? · Lingyi He · COMS 6998 (Team B10)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20viewBox%3D%220%200%2036%2036%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%3E%20%3Cg%20stroke%3D%22%23161616%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M2%202H34V34H2Z%22%2F%3E%20%3Cpath%20d%3D%22M7%207h5v5H7zM24%207h5v5h-5zM24%2024h5v5h-5zM7%2024h5v5H7zM18%202v8m-3%200h6M18%2034v-8m-3%200h6M2%2018h8m0-3v6M34%2018h-8m0-3v6%22%2F%3E%3C%2Fg%3E%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2218%22%20r%3D%224.2%22%20fill%3D%22%23b7372a%22%2F%3E%20%3C%2Fsvg%3E">
   <meta name="description" content="COMS 6998 project: where an AI agent’s efficiency at analog circuit sizing comes from. 135 runs on three circuits: PDK facts stopped the trap (0 / 50 vs 69 / 70 without them); textbook notes matched a placebo; a legality gate made the trap free but did not stop the agent from trying it.">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="assets/css/site.css?v=767ccc9332ad">
-  <script src="assets/js/site.js?v=7c3ecefc233c" defer></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=c4969cd80e3b">
+  <script src="assets/js/site.js?v=6d71dbd03982" defer></script>
   <script src="analytics/counter.js" defer></script>
 </head>
 <body>
@@ -76,6 +77,7 @@
    <span class="cue-point" id="gate-return" aria-hidden="true"></span>
    <span class="cue-point" id="retune" aria-hidden="true"></span>
    <span class="cue-point" id="verified" aria-hidden="true"></span>
+   <span class="cue-point" id="recheck" aria-hidden="true"></span>
    <div class="setup-track">
    <div class="chapter setup-page">
     <div class="folio">
@@ -94,11 +96,11 @@
     <nav class="run-strip" aria-label="Jump to a point in the 5T OTA run">
       <a href="#gate-return" aria-label="Free gate rejection" title="Replay the gate rejection"><span>Gate</span><i><em>100 µm</em></i></a>
       <a href="#retune" aria-label="Move 1 and the missed frequency target" title="Revisit the first simulation result"><span>Move 1</span><i><em>f<sub>u</sub></em></i></a>
-      <a href="#verified" aria-label="Move 2 and the independent check" title="See the final check"><span>Move 2</span><i><svg aria-hidden="true" viewBox="0 0 24 16" width="24" height="16"><path d="M3 8 L9 14 L21 2" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></i></a>
+      <a href="#verified" aria-label="Move 2 and the independent check" title="Replay Move 2 and the independent checks"><span>Move 2</span><i><svg aria-hidden="true" viewBox="0 0 24 16" width="24" height="16"><path d="M3 8 L9 14 L21 2" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></i></a>
     </nav>
     <div class="pipeline"><span aria-hidden="true" class="playhead"></span>
       <h3 class="sr">How one run works</h3>
-      <p class="sr">How one run works: a task card with one note (knob K) goes to the agent, gpt-6.1-sol in OpenAI Codex CLI in a fresh session; it sends designs through a legality gate (knob G) for up to 8 graded moves to ngspice-44 with the SKY130A PDK in a Linux VM, whose model files are hidden from the agent; Codex seals one design and a frozen grader re-checks it with a separate testbench.</p>
+      <p class="sr">Codex starts a fresh session with a task card and a note. A legality gate screens designs before ngspice simulates them in a Linux VM with SKY130A. Codex can use up to eight moves. It receives raw simulation output, revises its design and seals one submitted netlist. After the session, the frozen grader independently retests each submitted move and the sealed netlist.</p>
       <div class="task-band">
         <div class="station task"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 110" width="78" height="96" aria-hidden="true"><path d="M6,4 H60 L84,28 V106 H6 Z" fill="#FFFFFF" stroke="#161616" stroke-width="5" stroke-linejoin="round"/><path d="M60,4 V28 H84" fill="none" stroke="#161616" stroke-width="5" stroke-linejoin="round"/><line x1="20" y1="46" x2="70" y2="46" stroke="#8A8A8A" stroke-width="5"/><line x1="20" y1="62" x2="70" y2="62" stroke="#8A8A8A" stroke-width="5"/><line x1="20" y1="78" x2="70" y2="78" stroke="#8A8A8A" stroke-width="5"/><rect x="20" y="88" width="34" height="10" fill="#161616"/></svg><b>Task card</b><small>circuit, specs + one note · <strong>knob K</strong></small></div>
         <nav class="specimens" aria-label="Circuits under test. Select a circuit for the full schematic">
@@ -120,9 +122,9 @@
           </div>
         </div>
         <div class="arrow"></div>
-        <div class="station grader"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#FFFFFF" stroke="#161616" stroke-width="5"/><circle cx="50" cy="50" r="34" fill="none" stroke="#161616" stroke-width="2.5"/><polyline points="31,51 45,65 70,37" fill="none" stroke="#161616" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Frozen grader</b><small>re-checks the sealed design</small></div>
+        <div class="station grader"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#FFFFFF" stroke="#161616" stroke-width="5"/><circle cx="50" cy="50" r="34" fill="none" stroke="#161616" stroke-width="2.5"/><polyline points="31,51 45,65 70,37" fill="none" stroke="#161616" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Frozen grader</b><small>rechecks each netlist</small></div>
       </div>
-      <p class="one-turn"><b>One full run.</b> In the first 5T OTA run with the gate, Codex tries W = 100 µm. The gate rejects that width for free. Codex reduces W and resubmits. The first simulation misses the unity-gain frequency target (<i>f</i><sub>u</sub>). Codex adjusts the transistor sizes, passes the gate again and meets the specifications on graded move 2. Codex seals the design and the frozen grader independently confirms the pass.</p>
+      <p class="one-turn"><b>One full run.</b> In 5T OTA Run 1, the gate rejects W = 100 µm without using a move. Codex reduces W. The VM returns raw SPICE output. The first design reaches <i>f</i><sub>u</sub> = 499.75 MHz, below the 580 MHz target. Codex resizes the devices. The second result reaches 596.98 MHz. Codex seals Move 2. After the session, the frozen grader independently checks both moves and the sealed netlist. Move 1 misses the frequency target. Move 2 and its sealed copy pass every specification.</p>
       <a class="move-replay" href="#one-run">Replay full run <span aria-hidden="true">↑</span></a>
       <a class="run-proof" href="#run-record">See Run 1 in Round 3 <span aria-hidden="true">↓</span></a>
     </div>

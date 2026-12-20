@@ -1241,7 +1241,7 @@ function makeMove(){
  }
  const heading=html(setup,'move-heading'),field=html(pipe,'move-field');
  attr(heading,'aria-hidden','true');attr(field,'aria-hidden','true');
- html(heading,'','b','One full run');
+ const runningTitle=html(heading,'','b','One full run');
  const source=html(one('.setup-page .folio'),'run-source','span','5T OTA · K0 + gate · Run 1');
  attr(source,'aria-hidden','true');
  const lines=html(heading,'move-lines');
@@ -1250,13 +1250,17 @@ function makeMove(){
    [6.367,'No model at 100 µm. No move spent.'],
    [6.824,'Codex tries a narrower transistor.'],
    [7.512,'ngspice simulates the 5T OTA.'],
-   [8.506,'The unity-gain frequency is too low.'],
+   [7.955,'Raw SPICE output returns to Codex.'],
+   [8.598,'{fu} falls short of 580 MHz.'],
    [8.772,'Codex resizes devices to raise {fu}.'],
    [9.274,'ngspice tests the revised design.'],
-   [10.008,'Move 2 meets every spec.'],
-   [10.148,'Codex seals the final netlist.'],
-   [10.339,'The frozen grader reruns the tests.'],
-   [10.618,'All specs pass the independent check.']
+   [9.629,'Raw SPICE output returns to Codex.'],
+   [10.068,'{fu} now exceeds 580 MHz.'],
+   [10.148,'Codex seals the netlist from Move 2.'],
+   [10.367,'Codex hands off the sealed design.'],
+   [10.532,'Both moves get independent checks.'],
+   [10.651,'The grader retests the sealed copy.'],
+   [10.710,'The sealed design passes every spec.']
  ];
  const phrases=captions.map(([,t])=>{
     const el=html(lines,'','span'),[part,rest]=t.split('{fu}');
@@ -1267,12 +1271,23 @@ function makeMove(){
  const dimension=html(proposer,'width-note','div','W '),relation=html(dimension,'','em','=');
  dimension.append(' 100 µm');
  const updateNote=html(proposer,'width-note revision');
- const miss=html(updateNote,'miss-label','div','f');html(miss,'','sub','u');miss.append(' < target');
+ // Rounded from E02g-G-r1's two raw sweeps, also checked against the separate
+ // grading batch. The labels belong to the illustration, never the VM reply.
+ const target=580,frequencies=[499.75,596.98];
+ const reading=(kind,i)=>{
+   const val=html(updateNote,kind,'div','f');
+   html(val,'','sub','u');val.append(' = '+frequencies[i].toFixed(2)+' MHz');
+   return val
+ };
+ const miss=reading('miss-label',0);
  const tuning=html(updateNote,'tuning-label','div','Retuning');
  const sized=html(updateNote,'sized-label','div','New sizes');
- const met=html(updateNote,'met-label','div','f');html(met,'','sub','u');met.append(' ≥ target');
+ const met=reading('met-label',1);
  const sealed=html(updateNote,'sealed-label','div','Sealed netlist');
  const noteChoices=[miss,tuning,sized,met,sealed];
+ const privateNote=document.createElement('span');
+ privateNote.append(...memo.childNodes);memo.appendChild(privateNote);
+ const outputFiles=html(memo,'output-files','span','op.dat · ac.dat · ngspice.log');
  const tally=html(portal,'tally'),count=html(tally,'run-state','div','8 moves left'),markers=html(tally,'marks-left');
  for(let i=0;i<8;i++)html(markers,'','i');
  const slot=one('.setup-page .folio h2');
@@ -1327,6 +1342,8 @@ function makeMove(){
  svg(lock,'rect',{x:-4.06,y:-.87,width:8.12,height:4.65,rx:.74});
  const shackle=svg(lock,'path',{d:'M-2.6 -.77 v-.97 a2.6 1.99 0 0 1 5.2 0 v.97'});
  svg(lock,'path',{d:'M0 1.04 V2.08','stroke-width':1.21});
+ const firstMove=svg(engraving,'path',{class:'on-move-one','stroke-width':1.38,d:'M-2.33 -1.68 L.22 -3.31 V3.26 M-2.08 3.26 H2.46'});
+ const nextMove=svg(engraving,'path',{class:'on-move-two','stroke-width':1.38,d:'M-2.59 -1.64 C-2.06 -4.16 2.41 -3.92 2.41 -1.55 C2.41 .04 -.5 1.42 -2.56 3.23 H2.67'});
 
  const setLine=(el,f)=>{
     const fraction=clamp01(f);
@@ -1347,6 +1364,145 @@ function makeMove(){
    if(t>1-r)return 1-(1-t)*(1-t)/(2*r*area);
    return (t-r*.5)/area
  }
+ // The audit runs after sealing. These are two charged moves and a second
+ // evaluation of the exact bytes from Move 2, not three design revisions.
+ function makeLedger(){
+   const sheet=html(field,'check-sheet');
+   field.insertBefore(sheet,wires);
+   const head=html(sheet,'check-head');
+   html(head,'','span','Design');
+   const metric=html(head,'column-fu','span');
+   const variable=html(metric,'','i','f');html(variable,'','sub','u');
+   html(metric,'metric-units','span',' (MHz)');
+   html(metric,'metric-target','span',' ≥ '+target+' MHz');
+   const ruler=html(head,'column-scale','span');
+   html(ruler,'','span','450');
+   html(ruler,'limit-label','span','Target '+target);
+   html(ruler,'','span','650');
+   html(head,'column-all','span','All specs');
+   const line=html(sheet,'column-limit');
+   const scaleStart=450,scaleEnd=650;
+   const at=value=>(value-scaleStart)/(scaleEnd-scaleStart);
+   sheet.style.setProperty('--limit',at(target)*100+'%');
+   const stops=[1.12,2.31,3.62];
+   const rows=stops.map((hit,i)=>{
+     const copy=i===2,value=frequencies[copy?1:i];
+     const row=html(sheet,'check-line'+(copy?' recheck-seal':i===0?' missed-fu':''));
+     const name=html(row,'candidate-name');
+     const glyph=svg(name,'svg',{class:'candidate-page',viewBox:'0 0 34 42',fill:'none',stroke:black,
+       'stroke-linecap':'round','stroke-linejoin':'round','stroke-width':2.2});
+     svg(glyph,'path',{d:'M3 2H22L31 11V40H3Z M22 2V11H31',fill:'#fff'});
+     svg(glyph,'path',{d:'M9 12H15M9 18H24M9 24H24M9 30H19',stroke:'#767674','stroke-width':1.85});
+     if(copy){
+       const seal=svg(glyph,'g',{transform:'translate(26 31)',stroke:grace});
+       svg(seal,'path',{d:'M-5 -3V-6a5 5 0 0 1 10 0V-3',fill:'white','stroke-width':2.9});
+       svg(seal,'rect',{x:-8,y:-4,width:16,height:12,rx:1,fill:grace});
+       svg(seal,'path',{d:'M0 1V4',stroke:'white'});
+     }
+     const label=html(name,'','div');
+     html(label,'','b',copy?'Sealed':'Move '+(i+1));
+     if(copy)html(label,'','small','Copy of Move 2');
+     const number=html(row,'measured-fu','span',value.toFixed(2));
+     const track=html(row,'check-track');
+     const stroke=html(track,'check-sweep');
+     const dot=html(track,'check-dot');
+     const verdict=html(row,'all-specs');
+     const imprint=svg(verdict,'svg',{class:'ink-verdict',viewBox:'0 0 48 48',fill:'none',stroke:'currentColor',
+       'stroke-linecap':'round','stroke-linejoin':'round'});
+     svg(imprint,'circle',{cx:24,cy:24,r:21,'stroke-width':2.6});
+     if(copy)svg(imprint,'circle',{cx:24,cy:24,r:16.7,'stroke-width':1.2});
+     svg(imprint,'path',{d:i===0?'M16 16L32 32M32 16L16 32':'M14.5 24L21.3 31L33.6 17','stroke-width':3.9});
+     const word=html(verdict,'','span',i===0?'Fail':'Pass');
+     const rule=html(row,'check-rule');
+     return {row,imprint,hit,number,stroke,dot,word,rule,fraction:at(value)}
+   });
+   let board=null,visible=false;
+   // During replay, pauses and jumps, positions are calculated from one
+   // clock. Measure once per viewport. No DOM geometry reads during flight.
+   function measure(width,top,bottom){
+     const room=Math.max(105,bottom-top);
+     const compact=width<535;
+     const h=min(compact?337:375,room*.89);
+     const w=min(935,width*(width<700?1:.952));
+     const headH=min(48,h*.153);
+     const rowH=(h-headH)/3;
+     const size=min(23,max(13,min(w/(compact?21.5:32),rowH*.385)));
+     const diameter=min(size*2.01,rowH*.61,w*(compact?.096:.068));
+     sheet.classList.toggle('slim',compact);
+     sheet.classList.toggle('short',rowH<51);
+     Object.assign(sheet.style,{top:px(top+(room-h)*.44),height:px(h),width:px(w),
+       left:px((width-w)/2),fontSize:px(size)});
+     sheet.style.setProperty('--check-head',px(headH));
+     sheet.style.setProperty('--check-mark',px(diameter));
+     const f=field.getBoundingClientRect();
+     const s=sheet.getBoundingClientRect();
+     const anchor=ruler.getBoundingClientRect();
+     const targets=rows.map(({imprint})=>{
+       const b=imprint.getBoundingClientRect();
+       return point(b.left-f.left+b.width/2,b.top-f.top+b.height/2)
+     });
+     line.style.left=px(anchor.x-s.x+anchor.width*at(target));
+     board={targets,diameter,rowH};
+   }
+   function render(p,C,D){
+     // 5.36 s from the handoff to the end of the final hold.
+     const t=(p-10.512)*20;
+     const retire=ease(0,.32,t);
+     const second=ease(stops[1],stops[1]+.155,t);
+     const sealed=ease(stops[2],stops[2]+.155,t);
+     const pose={at:null,retire,second,sealed,press:0,lift:0,size:1,ink:1,air:0};
+     if(t<=0||p>=10.9||!board){
+       if(visible){alpha(sheet,0);visible=false}
+       if(t>0)pose.ink=0;
+       return pose
+     }
+     visible=true;
+     const {targets,diameter,rowH}=board;
+     const reveal=ease(.2,.54,t);
+     alpha(sheet,reveal*(1-ease(10.78,10.86,p)));
+     line.style.transform='scaleY('+rate(ease(.4,.86,t))+')';
+     for(let i=0;i<3;i++){
+       const {row,hit,imprint,word,stroke,dot,number,rule,fraction}=rows[i];
+       const entry=ease(hit-.93,hit-.52,t);
+       const draw=transit(hit-.696,hit-.177,t);
+       const print=ease(hit+.025,hit+.173,t);
+       const settle=ease(hit+.10,hit+.34,t);
+       alpha(row,entry);
+       rule.style.transform='scaleX('+rate(entry)+')';
+       alpha(stroke,ease(0,.08,draw));
+       stroke.style.transform='scaleX('+rate(draw*fraction)+')';
+       alpha(dot,ease(0,.12,draw));
+       dot.style.left=rate(draw*fraction*100)+'%';
+       // A moving dot is the sweep, not the reported measurement.
+       // Publish the number once the sweep is at the correct frequency.
+       const arrival=ease(hit-.177,hit-.013,t);
+       alpha(number,arrival);
+       number.style.transform=trans(0,4*(1-arrival));
+       alpha(imprint,print);
+       alpha(word,settle);
+       imprint.style.transform='scale('+rate(.88+.12*print+.046*Math.sin(Math.PI*settle))+')';
+     }
+     const last=stops[2],index=t<stops[0]+.115?0:t<stops[1]+.115?1:2;
+     const from=index===0?C:targets[index-1];
+     const to=targets[index];
+     const start=index===0?.106:stops[index-1]+.115;
+     const path=ease(start,stops[index],t);
+     const arc=Math.sin(Math.PI*path);
+     const fade=ease(last+.145,last+.54,t);
+     pose.at=mix(from,to,path);
+     // Skirt the printed figures between impressions. The face remains the
+     // same textured stone that left the board in the opening scene.
+     pose.at.x-=arc*min(diameter*.36,17);
+     pose.air=arc;
+     pose.press=Math.sin(Math.PI*ease(stops[index]-.06,stops[index]+.115,t));
+     pose.size=lerp(1,diameter*1.69/D,ease(.033,.67,t))*(1+.095*arc-.08*pose.press-.20*fade);
+     pose.lift=min(rowH*.24,diameter*.56)*arc+fade*diameter*.72;
+     pose.ink=1-fade;
+     return pose
+   }
+   return {measure,render}
+ }
+ const ledger=makeLedger();
  let data=null,shown=false;
  function reset(){
    if(!shown)return;
@@ -1362,6 +1518,7 @@ function makeMove(){
    check.style.removeProperty('stroke-dashoffset');
    check.removeAttribute('pathLength');
    vm.style.removeProperty('--heighten');
+   privateNote.style.removeProperty('opacity');
    screen.style.removeProperty('transform-origin');
    wave.style.removeProperty('stroke-dasharray');
    wave.style.removeProperty('stroke-dashoffset');
@@ -1399,6 +1556,7 @@ function makeMove(){
    summary.style.top=heading.style.top;
    const minY=task.y+task.h+min(19,max(5,(H-task.h)*.029));
    const roomY=H-minY;
+   ledger.measure(W,minY,H);
    const widthText=box(identity),budget=box(counter);
    for(const label of [dimension,updateNote]){
      label.style.top=px(widthText.y-a.y);
@@ -1461,6 +1619,12 @@ function makeMove(){
      gateSize=min(1.2,D/64);
    }
    const sim={x:mm.x+(ng.cx-m.x)*mm.k,y:mm.y+(ng.cy-m.y+toolDy)*mm.k,s:min(ng.w/120,ng.h/100)*mm.k};
+   // Keep the numeric reading centered under the agent on desktop and
+   // inside the actual right edge of the vertical version on a phone.
+   updateNote.style.fontSize='';
+   const room=wide?min(A.x*1.96,(G.x-A.x)*1.41):W-(am.x+widthText.x-a.x)-1;
+   const required=updateNote.offsetWidth*am.k;
+   if(room<required)updateNote.style.fontSize=rate(1.02*room/required)+'em';
    const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
    const arc=min(D*.64,dist(turn[0],turn[1])*.43,dist(turn[1],turn[2])*.41);
    const proposal='M'+pxy(A)+' L'+pxy(B);
@@ -1534,10 +1698,11 @@ function makeMove(){
    // Put the empty VM back in its column before the overview's ink returns.
    const overview=ease(10.914,10.989,p),station=into*(1-ease(10.761,10.862,p));
    const restored=max(1-ease(5.748,5.863,p),overview);
-   const finish=ease(10.555,10.655,p);
+   const review=ledger.render(p,C,D),retire=review.retire;
+   const finish=review.sealed;
    const withdraw=ease(10.087,10.222,p);
    const loop=1-withdraw,exam=ease(10.211,10.307,p),handoff=ease(10.285,10.512,p);
-   const retune=ease(8.755,9.064,p),stampDown=ease(10.48,10.56,p);
+   const retune=ease(8.772,9.064,p);
    const relaunch=p>=9.064;
    const through=transit(7.13,7.708,p),travel=transit(9.064,9.49,p);
    const home=relaunch?transit(9.708,10.049,p):transit(8.097,8.57,p);
@@ -1547,11 +1712,15 @@ function makeMove(){
    setup.style.setProperty('--detail',rate(clear));
    const words=ease(5.868,5.966,p)*(1-ease(10.782,10.873,p));
    alpha(heading,words);alpha(source,words);alpha(summary,words);
+   const isLedger=p>=10.532;
+   const headingText=isLedger?'Frozen grader':'One full run';
+   if(runningTitle.textContent!==headingText)runningTitle.textContent=headingText;
+   alpha(runningTitle,1-ease(10.517,10.531,p)+ease(10.532,10.546,p));
    if(summary.inert!==(words<.68))summary.inert=words<.68;
-   // These three cells echo the gate, 1 and 2 columns of the actual Round 3
-   // ledger. The final check is withheld until the sealed design is tested.
-   const results=[ease(6.374,6.464,p),ease(8.49,8.604,p),finish];
-   const focusCell=p<7.096?0:p<8.959?1:2;
+   // Match Round 3. The check in the Move 2 cell belongs to the second
+   // graded submission. The sealed copy receives its own separate verdict.
+   const results=[ease(6.374,6.464,p),ease(8.598,8.649,p),review.second];
+   const focusCell=p<7.096?0:p<8.959?1:!isLedger?2:p<10.597?1:p<10.665?2:-1;
    for(const [index,el] of stepsInRun.entries()){
      const value=results[index];
      el.style.setProperty('--entry',rate(value));
@@ -1566,35 +1735,41 @@ function makeMove(){
      alpha(phrases[j],on?.79+.21*enter:0);
      phrases[j].style.transform=trans(0,on?3*(1-enter):0)
    }
-   const noteAt=p<8.506?-1:p<8.772?0:p<9.06?1:p<10.008?2:p<10.148?3:4;
+   // The two return paths end at 8.570 and 10.049. Leave a short
+   // settling beat after each arrival before disclosing either result.
+   const noteAt=p<8.598?-1:p<8.772?0:p<9.06?1:p<10.068?2:p<10.148?3:4;
    alpha(identity,1-accent);
    alpha(dimension,noteAt<0?accent:0);alpha(updateNote,noteAt<0?0:accent);
-   for(let j=0;j<noteChoices.length;j++)alpha(noteChoices[j],j===noteAt?1:0);
+   const appear=noteAt===0?ease(8.598,8.622,p):noteAt===3?ease(10.068,10.079,p):1;
+   for(let j=0;j<noteChoices.length;j++)alpha(noteChoices[j],j===noteAt?appear:0);
    alpha(counter,1-accent);alpha(tally,accent);
    for(const el of aside)alpha(el,restored*Number(el.style.getPropertyValue('--advance')||1));
    for(const [el,r,s] of nodes){
      const zoom=el===proposer?focus:station;
      el.style.transform=trans((s.x-r.x)*zoom,(s.y-r.y)*zoom)+' scale('+lerp(1,s.k,zoom)+')';
-     if(el!==proposer)alpha(el,max(restored,loop))
+     alpha(el,el===proposer?max(1-clear,1-retire):max(restored,loop))
    }
    // The grader is an independent step, not another simulation for the agent.
    // Move its printed emblem into the scene, then dock it back in the overview.
    const showGrade=ease(10.096,10.187,p)*(1-ease(10.781,10.943,p)),J=inspect;
    const judgeZoom=lerp(1,J.k,showGrade);
-   const press=Math.sin(Math.PI*stampDown);
-   alpha(judge,max(1-clear,exam));
+   const press=review.press;
+   alpha(judge,max(1-clear,exam*(1-retire)));
    judge.style.transform=trans((J.x-J.r.x)*showGrade,(J.y-J.r.y)*showGrade)+' scale('+judgeZoom+')';
    const sealSize=lerp(1,J.scale,showGrade)*(1-.053*press);
    const markX=50+J.xOffset*showGrade*J.unit,markY=50+J.yOffset*showGrade*J.unit;
    attr(die,'transform','translate('+markX+' '+markY+') scale('+sealSize+') translate(-50 -50)');
    const onWire=p>=10.211&&p<10.78;
    alpha(badge,onWire?0:1);
-   alpha(proof,onWire?exam:0);
+   alpha(proof,onWire?exam*(1-retire):0);
    if(onWire){
      attr(proof,'transform','translate('+pxy(C)+') scale('+(J.k*sealSize/J.unit)+') translate(-50 -50)');
      setLine(proofTick,finish)
    }
    setLine(check,finish);
+   const rawFiles=ease(7.874,7.982,p)*(1-ease(8.61,8.711,p))+
+                  ease(9.562,9.649,p)*(1-ease(10.068,10.125,p));
+   alpha(privateNote,1-ease(0,.5,rawFiles));alpha(outputFiles,ease(.5,1,rawFiles));
    title.style.transform=trans(tShift*station,0);
    // Cross over on the gate's own centreline, even in the vertical layout.
    alpha(gateIcon,1-accent);
@@ -1637,18 +1812,17 @@ function makeMove(){
    dimension.style.color=reject>.45&&adjust<.58?grace:black;
    count.style.color=reject>.52?grace:'';
    const i=Math.min(399,Math.floor(home*400)),returnTo=mix(curve[i],curve[i+1],home*400-i);
-   const here=handoff>0?mix(A,C,handoff):home>0?returnTo:mix(A,B,outbound);
+   const here=review.at || (handoff>0?mix(A,C,handoff):home>0?returnTo:mix(A,B,outbound));
    const liftOff=1-ease(5.973,6.109,p);
    const up=Math.sin(Math.PI*first)+Math.sin(Math.PI*retreat)+Math.sin(Math.PI*accepted)+Math.sin(Math.PI*handoff);
    const down=Math.sin(Math.PI*home);
-   const liftStamp=ease(10.548,10.645,p);
-   const loft=D*(liftOff*.395+up*.04+down*.045+.018*Math.sin(Math.PI*recoil));
+   const loft=D*(liftOff*.395+up*.04+down*.045+.018*Math.sin(Math.PI*recoil))+review.lift;
    if(bump>0)here[wide?'x':'y']+=bump*1.84*gateSize;
-   const stampSize=(.81+.19*ease(5.963,6.076,p))*(1+.043*up+.065*down-.17*stampDown-.21*liftStamp);
+   const stampSize=(.81+.19*ease(5.963,6.076,p))*(1+.043*up+.065*down)*review.size;
    const pulse=(a,b)=>Math.sin(Math.PI*ease(a,b,p));
    const pressure=pulse(6.79,6.879)+pulse(7.679,7.755)+pulse(8.545,8.626)+pulse(9.45,9.526)+pulse(10.021,10.089)+press*2.1;
    const level=1-.034*pressure;
-   const ink=ease(5.968,6.087,p)*(1-ease(10.543,10.615,p));
+   const ink=ease(5.968,6.087,p)*review.ink;
    const hook=relaunch?ease(9.57,9.716,p):ease(7.851,8.084,p);
    alpha(field,accent);
    setLine(out,outbound*wipe);setLine(reply,home*wipe);
@@ -1656,9 +1830,9 @@ function makeMove(){
    const feedback=relaunch?ease(9.602,9.741,p):ease(7.948,8.19,p);
    alpha(replyBase,feedback*wipe);
    alpha(socket,loop);alpha(door,loop);
-   const opening=exam*(1-leave);
+   const opening=exam*(1-retire);
    alpha(sendGuide,opening);
-   setLine(sendInk,min(1,handoff/reach)*(1-leave));
+   setLine(sendInk,min(1,handoff/reach)*(1-retire));
    alpha(sealArrow,opening);
    // Return a dashed trace, never a duplicate silhouette left at the gate.
    const retreatInk=ease(6.42,6.53,p)*(1-ease(6.9,7.12,p));
@@ -1678,7 +1852,7 @@ function makeMove(){
    attr(rightLeaf,'transform','translate(0 '+gap+')');
    alpha(latch,1-ease(0,.27,atGate));
    attr(socket,'stroke',outbound<.95?'#939391':black);
-   alpha(ring,.94*(1-ink*(1-ease(.03,.65,Math.hypot(here.x-A.x,here.y-A.y)/D))));
+   alpha(ring,.94*(1-retire)*(1-ink*(1-ease(.03,.65,Math.hypot(here.x-A.x,here.y-A.y)/D))));
 
    const sweep=relaunch?ease(9.454,9.597,p):ease(7.686,7.884,p)*(1-ease(8.796,9.048,p));
    const grow=1+.155*(relaunch?(ease(9.428,9.542,p)-ease(9.588,9.739,p)):(ease(7.626,7.75,p)-ease(7.907,8.117,p)));
@@ -1700,7 +1874,13 @@ function makeMove(){
    alpha(sliders,ease(8.775,8.855,p)*(1-ease(9.488,9.581,p)));
    const sealing=ease(10.1,10.23,p);
    attr(shackle,'transform','translate(0 '+(-1.42*(1-sealing))+')');
-   alpha(lock,ease(10.117,10.184,p));
+   // One stone, three distinct impressions. The two submissions carry
+   // their own numbers. Only the selected copy gets a padlock.
+   const firstReview=ease(10.519,10.534,p),nextReview=ease(10.59,10.603,p);
+   const finalReview=ease(10.65,10.663,p);
+   alpha(lock,ease(10.117,10.184,p)*(1-firstReview)+finalReview);
+   alpha(firstMove,firstReview-nextReview);
+   alpha(nextMove,nextReview-finalReview);
    const transfer=ink*(relaunch?ease(9.571,9.636,p)*(1-ease(10.082,10.156,p)):
      ease(7.859,7.936,p)*(1-ease(8.711,8.794,p)));
    alpha(carried,hook>=1?transfer:0);
@@ -1718,9 +1898,9 @@ function makeMove(){
      attr(flight,'stroke-width',lerp(5*sim.s*grow,1.14*scale,hook));
      coords(flight,samples.map((v,i)=>i%2?cy+(v-50)*sy:cx+(v-60.6)*sx))
    }
-   attr(shadow,'cx',here.x);attr(shadow,'cy',here.y+D*.166);
-   attr(shadow,'rx',D*(.33-.069*(up+down)));attr(shadow,'ry',D*.084);
-   alpha(shadow,ink*(.19-.097*(up+down)));
+   attr(shadow,'cx',here.x);attr(shadow,'cy',here.y+D*.166*review.size);
+   attr(shadow,'rx',D*(.33-.069*(up+down))*review.size);attr(shadow,'ry',D*.084*review.size);
+   alpha(shadow,ink*(.19-.097*(up+down))*(1-review.air*.64));
    alpha(piece,ink);
    piece.style.transform=trans(here.x,here.y-loft)+' scale('+scale/resolution+','+scale*level/resolution+') translate(-50%,-43.625%)'
  }
@@ -1736,10 +1916,9 @@ function makeRunPlayer(){
    [1.88,6.367],[2.11,6.43],[2.72,6.531],[3.48,6.824],
    [3.7,6.857],[4.43,7.058],[4.61,7.13],
    [5.33,7.46],[5.4,7.485],[5.97,7.708],[7.05,8.097],
-   [8.1,8.57],[9.51,8.772],[10.48,9.064],
-   [11.28,9.49],[11.93,9.708],[12.71,10.049],[13.69,10.148],
-   [14.47,10.285],[15.37,10.512],[15.54,10.555],[15.95,10.655],
-   [17.39,10.783],[18.12,lastShot]
+   [8.2,8.57],[8.37,8.598],[9.78,8.772],[10.73,9.064],
+   [11.56,9.49],[12.28,9.708],[13.3,10.049],[13.47,10.068],[14.74,10.148],
+   [15.53,10.285],[16.31,10.512],[21.67,10.78],[22.42,lastShot]
  ];
  const seconds=edit.map(row=>row[0]),poses=edit.map(row=>row[1]),end=seconds[seconds.length-1];
  // The first reading holds on the completely unfolded overview, then runs
@@ -1998,7 +2177,7 @@ function makeCircuitSteps(){
  return {sample,reset,selected}
 }
 const circuitSteps=makeCircuitSteps();
-const moments={'#one-move':6.113,'#one-run':6.113,'#gate-return':6.477,'#retune':8.633,'#verified':10.719};
+const moments={'#one-move':6.113,'#one-run':6.113,'#gate-return':6.477,'#retune':7.88,'#verified':9.37,'#recheck':10.135};
 const atlas=one('.atlas'),route=many('.route > *'),thumbnails=many('.specimens > a'),marks=many('.bookmarks span');
 let firstLoad=true,atSetup=false;
 const bandEl=one('.task-band'),taskEl=one('.task'),feed=one('.task-feed'),sheets=many('.circuits .schema'),choices=one('.specimens');
@@ -2409,7 +2588,7 @@ function drawRun(position){
  header.classList.toggle('settled',position>=lastShot);
  setup.style.setProperty('--notes-enter',rate(ease(10.857,10.996,position)));
  main.style.setProperty('--following',rate(ease(10.871,10.998,position)));
- setup.style.setProperty('--checked',rate(ease(10.548,10.657,position)));
+ setup.style.setProperty('--checked',rate(ease(10.697,10.71,position)));
  move.render(position);
 }
 function drawStage(){
