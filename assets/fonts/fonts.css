@@ -1,0 +1,38 @@
+/* Local fonts for the B10 website. Both families are SIL Open Font License 1.1
+   (see OFL-EBGaramond.txt and OFL-SourceSerif4.txt in this folder).
+   Subset to Latin, Latin-1, Latin Extended-A, Greek, punctuation, arrows,
+   math operators and geometric shapes. CJK text (e.g. 六博) falls back to the
+   reader's system font; wrap it in <span lang="zh">.
+   Paths are relative to this CSS file, so keep the four .woff2 files next to it. */
+
+/* Display face: headings, big numbers, the title (same as the poster). */
+@font-face {
+  font-family: "EB Garamond";
+  src: url("EBGaramond-Var.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("EBGaramond-Italic-Var.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Text face: body copy, labels, figure text (same as the poster). */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("SourceSerif4-Var.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("SourceSerif4-Italic-Var.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
