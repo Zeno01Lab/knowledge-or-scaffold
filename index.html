@@ -1,27 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-edition="rail">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Knowledge or Scaffold? · Lingyi He · COMS 6998 (Team B10)</title>
   <meta name="description" content="COMS 6998 project: where an AI agent’s efficiency at analog circuit sizing comes from. 135 runs on three circuits: PDK facts stopped the trap (0 / 50 vs 69 / 70 without them); textbook notes matched a placebo; a legality gate made the trap free but did not stop the agent from trying it.">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="assets/css/site.css">
-  <script src="assets/js/site.js" defer></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=767ccc9332ad">
+  <script src="assets/js/site.js?v=7c3ecefc233c" defer></script>
   <script src="analytics/counter.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#answer">Skip to the answer</a>
-<nav class="contents" aria-label="Sections">
+<nav class="contents" aria-label="Project navigation">
   <div class="nav-row">
-    <a class="running" href="#top" aria-label="Back to the title"><span class="course">COMS 6998</span><span class="term"> · AI-Native Computing · Fall 2026</span></a>
+    <div class="book-header">
+      <a class="project-name" href="#top" aria-label="Knowledge or Scaffold? Back to the opening">
+        <svg aria-hidden="true" viewBox="0 0 36 36" width="32" height="32" fill="none">
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M2 2H34V34H2Z"/>
+          <path d="M7 7h5v5H7zM24 7h5v5h-5zM24 24h5v5h-5zM7 24h5v5H7zM18 2v8m-3 0h6M18 34v-8m-3 0h6M2 18h8m0-3v6M34 18h-8m0-3v6"/></g>
+          <circle cx="18" cy="18" r="4.2" fill="#b7372a"/>
+        </svg><span>Knowledge or Scaffold?</span>
+      </a>
+      <span class="byline">COMS 6998 <span>· Lingyi He</span></span>
+    </div>
+    <div class="reading-actions">
+      <a class="play-run" href="#one-run"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1.6 14 8 3 14.4Z" fill="currentColor"/></svg>Watch one run</a>
+      <a class="find-result" href="#answer">Key findings</a>
+      <a class="site-link" title="Website source on GitHub" aria-label="Website source on GitHub" href="https://github.com/Zeno01Lab/knowledge-or-scaffold" target="_blank" rel="noopener noreferrer">Site code<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M1.5 10.5l9-9m-8 0h8v8"/></svg></a>
+    </div>
     <button type="button" class="toggle" aria-expanded="false" aria-controls="section-links">Sections <span aria-hidden="true"></span></button>
-    <div id="section-links">
+    <div id="section-links" role="group" aria-label="Sections">
+      <span class="rail-label">Contents</span><span class="piece-guide" aria-hidden="true"><span class="piece-pin"></span></span>
       <a href="#setup">Setup</a>
       <a href="#answer">The answer</a>
-      <a href="#round-1">Round 1</a>
-      <a href="#round-2">Round 2</a>
-      <a href="#round-3">Round 3</a>
+      <a href="#round-1"><span>Round 1</span><small>The pilot</small></a>
+      <a href="#round-2"><span>Round 2</span><small>Four notes</small></a>
+      <a href="#round-3"><span>Round 3</span><small>The legality gate</small></a>
       <a href="#runs">Every move</a>
       <a href="#scope">Scope</a>
     </div>
@@ -66,8 +81,8 @@
     <div class="folio">
       <h2 id="setup-title">The setup</h2>
       <div class="run-controls" role="group" aria-label="Run 1 playback">
-        <button type="button" class="run-toggle" aria-keyshortcuts="Space"><i aria-hidden="true"></i><span>Scroll to play one run</span></button>
-        <a class="run-skip" href="#setup" aria-label="Skip run and read the setup" aria-keyshortcuts="Escape">Skip <span aria-hidden="true">↓</span></a>
+        <button type="button" class="run-toggle" aria-keyshortcuts="Space"><i aria-hidden="true"></i><span>Play now</span></button>
+        <a class="run-skip" href="#setup" aria-label="Skip run and continue reading" aria-keyshortcuts="Escape">Skip <span aria-hidden="true">↓</span></a>
       </div>
       <ul class="marks" aria-label="Status">
         <li><i class="mark baseline"></i>baseline</li>
@@ -81,7 +96,7 @@
       <a href="#retune" aria-label="Move 1 and the missed frequency target" title="Revisit the first simulation result"><span>Move 1</span><i><em>f<sub>u</sub></em></i></a>
       <a href="#verified" aria-label="Move 2 and the independent check" title="See the final check"><span>Move 2</span><i><svg aria-hidden="true" viewBox="0 0 24 16" width="24" height="16"><path d="M3 8 L9 14 L21 2" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></i></a>
     </nav>
-    <div class="pipeline">
+    <div class="pipeline"><span aria-hidden="true" class="playhead"></span>
       <h3 class="sr">How one run works</h3>
       <p class="sr">How one run works: a task card with one note (knob K) goes to the agent, gpt-6.1-sol in OpenAI Codex CLI in a fresh session; it sends designs through a legality gate (knob G) for up to 8 graded moves to ngspice-44 with the SKY130A PDK in a Linux VM, whose model files are hidden from the agent; Codex seals one design and a frozen grader re-checks it with a separate testbench.</p>
       <div class="task-band">
